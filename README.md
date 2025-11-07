@@ -52,7 +52,7 @@ A modern, responsive web-based portfolio analysis tool for tracking ETF and stoc
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/YOUR_USERNAME/portfolio-charter.git
+git clone https://github.com/mike-trsi/portfolio-charter.git
 cd portfolio-charter
 ```
 
