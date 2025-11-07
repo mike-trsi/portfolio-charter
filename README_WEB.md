@@ -18,7 +18,6 @@ A modern web-based portfolio analysis tool that displays ETF and stock performan
 - `index.html` - Main HTML page with Tailwind CSS styling
 - `portfolio.js` - JavaScript for calculations, API calls, and chart rendering
 - `api.php` - PHP backend for fetching Yahoo Finance data
-- `analyse.py` - Original Python script (kept for reference)
 
 ## Requirements
 
@@ -63,19 +62,35 @@ Then open your browser to: http://localhost:8000
 
 ## Configuration
 
-### Updating Portfolio Data
+### Managing Portfolio Positions
 
-Edit the `PORTFOLIO` array in `portfolio.js` (lines 2-43):
+The easiest way to configure your portfolio is through the **Settings UI**:
+
+1. Click the settings icon (⚙️) in the top-right corner
+2. Use the interface to add, edit, or remove positions
+3. All changes are automatically saved to your browser's localStorage
+4. Click "Speichern & Aktualisieren" / "Save & Update" to apply changes
+
+**Data Storage**: All portfolio data is stored locally in your browser's localStorage. This means:
+- Your data persists between sessions
+- No data is sent to any server (except Yahoo Finance for stock prices)
+- Clear browser data will reset your portfolio
+- Export your data regularly as backup
+
+### Portfolio Data Structure
+
+If you prefer to edit the code directly, the default portfolio structure in `portfolio.js` is:
 
 ```javascript
-const PORTFOLIO = [
+const DEFAULT_PORTFOLIO = [
     {
         name: "Your Fund Name (ISIN)",
         symbol: "TICKER.DE",              // Primary Yahoo Finance symbol
+        currency: "EUR",                  // Position currency (EUR, USD, GBP, CHF)
         fallbacks: ["TICKER.PA"],         // Alternative symbols if primary fails
         qty: 100,                         // Number of shares
         buy_date: "2025-01-15",          // Purchase date (YYYY-MM-DD)
-        buy_price_eur: 50.00,            // Purchase price per share in EUR
+        buy_price_eur: 50.00,            // Purchase price per share
         age_per_share_eur: 0.00,         // AGE adjustment (for ETFs)
         is_etf: true                     // true for ETFs, false for stocks
     }
@@ -83,13 +98,16 @@ const PORTFOLIO = [
 ];
 ```
 
-### Austrian Tax Settings
+**Note**: The actual portfolio used by the application is loaded from localStorage and falls back to DEFAULT_PORTFOLIO if no saved data exists.
 
-The KESt rate is set in `portfolio.js` (line 45):
+### Tax Rate Configuration
 
-```javascript
-const KEST = 0.275; // 27.5% capital gains tax
-```
+The tax rate can be configured in the Settings UI under "Steuersatz (%)" / "Tax Rate (%)".
+
+Default rates:
+- Austria: 27.5%
+- Germany: 26.375%
+- Other countries: Configure as needed
 
 ## How It Works
 
@@ -163,19 +181,6 @@ Complete breakdown including:
 - Add fallback symbols in portfolio configuration
 - Check browser console for warnings
 
-## Differences from Python Version
-
-### Additions
-- ✅ Real-time web interface
-- ✅ Interactive charts visible simultaneously
-- ✅ Responsive mobile design
-- ✅ No installation required (runs in browser)
-
-### Removals
-- ❌ CSV export (data only displayed on screen)
-- ❌ Matplotlib plots (replaced with Chart.js)
-- ❌ Local Python dependencies
-
 ## Security Notes
 
 - The PHP API allows CORS from any origin (`Access-Control-Allow-Origin: *`)
@@ -200,12 +205,12 @@ Tested and working on:
 ## Future Enhancements
 
 Potential improvements:
-- Add export to PDF/Excel
-- Historical performance comparison
-- Multiple portfolio support
+- Export to PDF/Excel formats
+- Historical performance comparison between different time periods
+- Multiple portfolio support (switch between different portfolios)
 - Dark mode toggle
-- Refresh button without page reload
-- Local storage for portfolio configuration
+- Automatic refresh at configurable intervals
+- Cloud backup/sync option
 
 ## Support
 

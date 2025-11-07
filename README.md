@@ -74,8 +74,7 @@ portfolio-charter/
 ├── portfolio.js        # JavaScript application logic
 ├── api.php            # PHP backend for Yahoo Finance API
 ├── README.md          # This file
-├── README_WEB.md      # Detailed documentation
-└── QUICKSTART_WEB.md  # Quick start guide
+└── README_WEB.md      # Detailed documentation
 ```
 
 ## Usage
@@ -206,8 +205,7 @@ MIT License - feel free to use this project for personal or commercial purposes.
 
 For issues or questions:
 1. Check the detailed documentation in `README_WEB.md`
-2. Review `QUICKSTART_WEB.md` for common setup issues
-3. Open an issue on GitHub
+2. Open an issue on GitHub
 
 ## Disclaimer
 
