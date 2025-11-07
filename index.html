@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Charter - ETF & Aktien Analyse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Portfolio Charter</h1>
+                    <p class="text-gray-600 mt-2" data-i18n="subtitle">ETF & Aktien Analyse mit KESt-Berechnung (Österreich)</p>
+                </div>
+                <button id="settings-btn" class="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Portfolio bearbeiten">
+                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Loading Spinner -->
+    <div id="loading" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-lg shadow-xl">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+            <p class="mt-4 text-gray-600" data-i18n="loading">Lade Kursdaten...</p>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-2xl font-bold text-gray-900" data-i18n="settings-title">Portfolio Einstellungen</h2>
+                <div class="flex items-center gap-4">
+                    <!-- Language Toggle -->
+                    <div class="flex items-center gap-2 bg-gray-100 rounded-lg p-1">
+                        <button id="lang-de" class="px-3 py-1 rounded-md transition-colors flex items-center gap-1 bg-white shadow-sm">
+                            <span class="text-lg">🇩🇪</span>
+                            <span class="text-sm font-medium">DE</span>
+                        </button>
+                        <button id="lang-us" class="px-3 py-1 rounded-md transition-colors flex items-center gap-1">
+                            <span class="text-lg">🇺🇸</span>
+                            <span class="text-sm font-medium">EN</span>
+                        </button>
+                    </div>
+                    <button id="close-settings-btn" class="text-gray-400 hover:text-gray-600 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Modal Body -->
+            <div class="flex-1 overflow-y-auto p-6">
+                <!-- Global Settings -->
+                <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg mb-6">
+                    <h3 class="font-semibold text-gray-900 mb-3" data-i18n="global-settings">Globale Einstellungen</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="tax-rate-label">Steuersatz (%)</label>
+                            <input type="number" id="global-tax-rate" step="0.1" min="0" max="100" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md" autocomplete="off">
+                            <p class="text-xs text-gray-500 mt-1" data-i18n="tax-rate-help">Österreich: 27,5% / Deutschland: 26,375%</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="font-semibold text-gray-900 mb-3" data-i18n="positions-title">Positionen</h3>
+                <div id="portfolio-editor">
+                    <!-- Portfolio items will be rendered here -->
+                </div>
+                
+                <button id="add-position-btn" class="mt-4 w-full py-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-blue-500 hover:text-blue-600 transition-colors flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span data-i18n="btn-add-position">Position hinzufügen</span>
+                </button>
+            </div>
+            
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+                <button id="cancel-settings-btn" class="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors" data-i18n="btn-cancel">
+                    Abbrechen
+                </button>
+                <button id="preview-settings-btn" class="px-4 py-2 text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors" data-i18n="btn-preview">
+                    Aktualisieren
+                </button>
+                <button id="save-settings-btn" class="px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors" data-i18n="btn-save">
+                    Speichern & Aktualisieren
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Alert -->
+    <div id="error-alert" class="hidden max-w-7xl mx-auto px-4 mt-4">
+        <div class="bg-red-50 border border-red-200 rounded-md p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-red-800">Fehler beim Laden der Daten</h3>
+                    <div id="error-message" class="mt-2 text-sm text-red-700"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main id="main-content" class="max-w-7xl mx-auto px-4 py-8 hidden">
+        <!-- Summary Cards -->
+        <div id="summary-cards-container">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold text-gray-900" data-i18n="total-value">Gesamtwert</h3>
+                <p id="total-value" class="text-3xl font-bold text-blue-600 mt-2">€0</p>
+                <p class="text-sm text-gray-500 mt-1" data-i18n="current-market-value">Aktueller Marktwert</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold text-gray-900" data-i18n="invested">Investiert</h3>
+                <p id="total-invested" class="text-3xl font-bold text-gray-600 mt-2">€0</p>
+                <p class="text-sm text-gray-500 mt-1" data-i18n="originally-invested">Ursprünglich investiert</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold text-gray-900" data-i18n="unrealized-gain">Unrealisierter Gewinn</h3>
+                <p id="total-gain" class="text-3xl font-bold text-green-600 mt-2">€0</p>
+                <p id="total-gain-pct" class="text-sm text-gray-500 mt-1">0%</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold text-gray-900" data-i18n="tax-on-sale">Steuer bei Verkauf</h3>
+                <p id="total-tax" class="text-3xl font-bold text-red-600 mt-2">€0</p>
+                <p id="tax-description" class="text-sm text-gray-500 mt-1" data-i18n="tax-description">27,5% auf steuerpfl. Gewinn</p>
+            </div>
+        </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Portfolio Allocation -->
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-xl font-semibold text-gray-900 mb-4" data-i18n="portfolio-allocation">Portfolio Allocation</h3>
+                <div style="height: 300px;">
+                    <canvas id="allocation-chart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Performance Overview -->
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-xl font-semibold text-gray-900 mb-4" data-i18n="performance-overview">Performance Übersicht</h3>
+                <div style="height: 300px;">
+                    <canvas id="performance-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historical Performance Chart -->
+        <div class="bg-white p-6 rounded-lg shadow mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-semibold text-gray-900" data-i18n="historical-chart">Kursverlauf Portfolio</h3>
+                <div class="flex gap-2 flex-wrap">
+                    <button class="time-range-btn px-3 py-1 text-sm rounded-md border border-gray-300 hover:bg-gray-100 transition-colors" data-range="all" data-i18n="range-all">Gesamt</button>
+                    <button class="time-range-btn px-3 py-1 text-sm rounded-md border border-gray-300 hover:bg-gray-100 transition-colors" data-range="10y" data-i18n="range-10y">10 Jahre</button>
+                    <button class="time-range-btn px-3 py-1 text-sm rounded-md border border-gray-300 hover:bg-gray-100 transition-colors" data-range="5y" data-i18n="range-5y">5 Jahre</button>
+                    <button class="time-range-btn px-3 py-1 text-sm rounded-md border border-gray-300 hover:bg-gray-100 transition-colors" data-range="1y" data-i18n="range-1y">1 Jahr</button>
+                    <button class="time-range-btn px-3 py-1 text-sm rounded-md border border-gray-300 hover:bg-gray-100 transition-colors" data-range="ytd" data-i18n="range-ytd">YTD</button>
+                    <button class="time-range-btn px-3 py-1 text-sm rounded-md border border-gray-300 hover:bg-gray-100 transition-colors" data-range="1m" data-i18n="range-1m">1 Monat</button>
+                    <button class="time-range-btn px-3 py-1 text-sm rounded-md border border-gray-300 hover:bg-gray-100 transition-colors" data-range="1w" data-i18n="range-1w">1 Woche</button>
+                </div>
+            </div>
+            <div style="height: 400px;">
+                <canvas id="historical-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Detailed Table -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-xl font-semibold text-gray-900" data-i18n="detail-analysis">Detailanalyse</h3>
+                <button id="download-csv-btn" class="px-4 py-2 text-blue-600 hover:text-blue-800 border border-blue-600 hover:border-blue-800 rounded-lg transition-colors flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <span data-i18n="btn-download-csv">CSV Download</span>
+                </button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-i18n="table-name">Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-i18n="table-symbol">Symbol</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-i18n="field-currency">Währung</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-i18n="table-qty">Stück</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-i18n="table-buy-price">Einstand</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-i18n="table-current">Aktuell</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-i18n="table-value-today">Wert heute</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-i18n="table-gain">Gewinn</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-i18n="table-gain-pct">% Gewinn</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-i18n="table-tax">Steuer</th>
+                        </tr>
+                    </thead>
+                    <tbody id="portfolio-table" class="bg-white divide-y divide-gray-200">
+                        <!-- Rows will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-12">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <p class="text-center text-gray-500 text-sm">
+                Portfolio Charter - <span data-i18n="data-source">Daten von Yahoo Finance</span> • 
+                <span data-i18n="footer-tax">Steuer</span>: <span id="footer-tax-rate">27,5%</span> • 
+                <span data-i18n="last-updated">Zuletzt aktualisiert:</span> <span id="last-update">--</span>
+            </p>
+        </div>
+    </footer>
+
+    <script src="portfolio.js"></script>
+</body>
+</html>
